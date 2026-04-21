@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5&nbsp; 結果と考察 – 東京都内シェアサイクル利用数の予測モデル構築に関する研究</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./05_まとめ.html" rel="next">
+<link href="./03_分析手法.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-7d6722f26c9eca90c1a43cf756b6898c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+
+<script src="site_libs/plotly-binding-4.12.0/plotly.js"></script>
+
+<script src="site_libs/typedarray-0.1/typedarray.min.js"></script>
+
+<script src="site_libs/jquery-3.5.1/jquery.min.js"></script>
+
+<link href="site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+
+<script src="site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+
+<link href="site_libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet">
+
+<script src="site_libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04_結果と考察.html">第4章　結果と考察</a></li><li class="breadcrumb-item"><a href="./04_結果と考察.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">結果と考察</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">東京都内シェアサイクル利用数の予測モデル構築に関する研究</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">目次</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">第1章　研究概要</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="セクションを切り替え">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_研究概要.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">研究概要</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">第2章　データ</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="セクションを切り替え">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_データ.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">データ</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">第3章　分析手法</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="セクションを切り替え">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_分析手法.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">分析手法</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">第4章　結果と考察</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="セクションを切り替え">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_結果と考察.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">結果と考察</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">第5章　まとめ</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="セクションを切り替え">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_まとめ.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">まとめ</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul class="collapse">
+  <li><a href="#モデル学習" id="toc-モデル学習" class="nav-link active" data-scroll-target="#モデル学習"><span class="header-section-number">5.1</span> モデル学習</a></li>
+  <li><a href="#精度比較" id="toc-精度比較" class="nav-link" data-scroll-target="#精度比較"><span class="header-section-number">5.2</span> 精度比較</a></li>
+  <li><a href="#予測結果の可視化" id="toc-予測結果の可視化" class="nav-link" data-scroll-target="#予測結果の可視化"><span class="header-section-number">5.3</span> 予測結果の可視化</a></li>
+  <li><a href="#誤差分析" id="toc-誤差分析" class="nav-link" data-scroll-target="#誤差分析"><span class="header-section-number">5.4</span> 誤差分析</a></li>
+  <li><a href="#変数重要度" id="toc-変数重要度" class="nav-link" data-scroll-target="#変数重要度"><span class="header-section-number">5.5</span> 変数重要度</a></li>
+  <li><a href="#曜日別精度" id="toc-曜日別精度" class="nav-link" data-scroll-target="#曜日別精度"><span class="header-section-number">5.6</span> 曜日別精度</a></li>
+  <li><a href="#考察" id="toc-考察" class="nav-link" data-scroll-target="#考察"><span class="header-section-number">5.7</span> 考察</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04_結果と考察.html">第4章　結果と考察</a></li><li class="breadcrumb-item"><a href="./04_結果と考察.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">結果と考察</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">結果と考察</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-tip callout-titled" title="書き方ガイド：結果と考察">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>書き方ガイド：結果と考察
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>何を書くか：</strong> モデルの学習結果・精度評価・分析結果を客観的に示し、その意味を考察する章です。報告書の中核となる最も重要な章です。</p>
+<p><strong>書き方のコツ：</strong></p>
+<ul>
+<li><strong>結果</strong> と <strong>考察</strong> を分けて書きます。結果は客観的事実、考察は解釈と意味づけです</li>
+<li>精度は表で比較し、どの手法が優れているかを明確にします</li>
+<li>グラフは複数の観点から作成します（時系列、誤差分布、変数重要度など）</li>
+<li>考察では「なぜそうなったか」の仮説を示し、先行研究との関連を述べます</li>
+</ul>
+<p><strong>Quartoの機能：</strong></p>
+<ul>
+<li><code>plotly</code> でインタラクティブなグラフを作成できます</li>
+<li><code>::: {.panel-tabset}</code> でタブ切替パネルを使い、複数の図を整理できます</li>
+<li><code>knitr::kable()</code> で R の結果をきれいな表として出力できます</li>
+</ul>
+</div>
+</div>
+<section id="モデル学習" class="level2 page-columns page-full" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="モデル学習"><span class="header-section-number">5.1</span> モデル学習</h2>
+<p>第2章と同一のデータを読み込み、訓練データ（80%）とテストデータ（20%）に分割した。tidymodels フレームワーク <span class="citation" data-cites="Kuhn2024">(<a href="#ref-Kuhn2024" role="doc-biblioref">Kuhn と Silge 2024年</a>)</span> を用いて、線形回帰と LightGBM の2モデルを学習させた。</p>
+<div class="no-row-height column-margin column-container"><div id="ref-Kuhn2024" class="csl-entry" role="listitem">
+Kuhn, Max, と Julia Silge. 2024年. <em>Tidy Modeling with <span>R</span>: A Framework for Modeling in the Tidyverse</em>. O’Reilly Media. <a href="https://www.tmwr.org/">https://www.tmwr.org/</a>.
+</div></div></section>
+<section id="精度比較" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="精度比較"><span class="header-section-number">5.2</span> 精度比較</h2>
+<p><a href="#tbl-accuracy" class="quarto-xref">表&nbsp;<span>5.1</span></a> に各モデルのテストデータに対する精度評価結果を示す。</p>
+<div class="cell">
+<div id="tbl-accuracy" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-accuracy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;5.1: モデル精度の比較
+</figcaption>
+<div aria-describedby="tbl-accuracy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">モデル</th>
+<th style="text-align: right;">MAE</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">R²</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">LightGBM</td>
+<td style="text-align: right;">12.41</td>
+<td style="text-align: right;">15.56</td>
+<td style="text-align: right;">0.92</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">線形回帰</td>
+<td style="text-align: right;">39.59</td>
+<td style="text-align: right;">48.94</td>
+<td style="text-align: right;">0.19</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>LightGBM は全ての指標で線形回帰を上回っており、特に RMSE の改善が顕著である。</p>
+</section>
+<section id="予測結果の可視化" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="予測結果の可視化"><span class="header-section-number">5.3</span> 予測結果の可視化</h2>
+<p><a href="#fig-pred-timeseries" class="quarto-xref">図&nbsp;<span>5.1</span></a> にテストデータの先頭200件における実測値と予測値の比較を示す。</p>
+<div class="cell">
+<div id="fig-pred-timeseries" class="cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pred-timeseries-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-b7b8159b827581f496fb" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-b7b8159b827581f496fb">{"x":{"visdat":{"32186e263d7b":["function () ","plotlyVisDat"]},"cur_data":"32186e263d7b","attrs":{"32186e263d7b":{"x":{},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"y":{},"type":"scatter","mode":"lines","name":"実測値","line":{"color":"black","width":1},"inherit":true},"32186e263d7b.1":{"x":{},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"y":{},"type":"scatter","mode":"lines","name":"LightGBM","line":{"color":"#2F5496","width":1,"dash":"dot"},"inherit":true},"32186e263d7b.2":{"x":{},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"y":{},"type":"scatter","mode":"lines","name":"線形回帰","line":{"color":"#C55A11","width":1,"dash":"dash"},"inherit":true}},"layout":{"margin":{"b":40,"l":60,"t":20,"r":10},"xaxis":{"domain":[0,1],"automargin":true,"title":"テストデータ インデックス"},"yaxis":{"domain":[0,1],"automargin":true,"title":"利用数（台）"},"legend":{"x":0.02,"y":0.97999999999999998},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200],"y":[39,83,83,48,132,72,13,103,98,17,49,23,41,40,12,61,36,0,118,8,34,112,12,19,58,25,21,91,41,66,68,4,56,18,55,0,29,10,41,18,80,71,7,12,45,37,75,152,60,11,0,36,31,0,52,62,5,50,43,29,32,92,67,77,11,54,23,0,0,70,44,111,0,38,13,14,34,97,12,19,24,19,130,39,73,0,67,57,0,96,24,40,8,4,8,108,39,72,41,54,61,61,47,36,36,29,44,54,7,135,0,1,85,96,35,0,10,26,60,0,57,8,40,40,94,13,9,2,40,43,47,23,67,79,17,63,39,11,36,75,89,31,6,12,152,16,0,42,74,34,115,98,109,6,25,59,2,38,19,11,0,23,17,91,0,26,56,0,74,34,53,46,0,18,7,50,34,31,22,133,11,5,52,38,124,79,30,124,47,55,0,42,16,6,6,34,70,14,62,66],"type":"scatter","mode":"lines","name":"実測値","line":{"color":"black","width":1},"marker":{"color":"rgba(31,119,180,1)","line":{"color":"rgba(31,119,180,1)"}},"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200],"y":[31.774898361117337,72.815886649356159,51.948242127222194,53.920115687555366,107.08145381565517,58.539097132622018,1.9938140907187429,93.281488735882675,114.46148544400349,17.112388448550647,61.356451422550961,12.520690970016688,20.954065213126505,36.263325596803398,38.158367400934473,61.259559415354325,71.318304436098231,4.4335660370414187,116.21204481240619,19.919757965550339,41.403078486082535,116.94973142988709,28.884941989428228,14.68395254639362,71.848533151580497,13.819488762597313,10.663999491064917,43.267175275195235,37.56709070128543,65.680037097625643,92.196091683618945,15.056250569135303,44.526124598718582,39.384560451622235,46.055829468291009,10.58206798756261,18.034332066259058,39.3248998724073,41.183305057147329,32.639642319372072,90.364681359536036,77.211480953081335,8.6437451196790143,5.9932844467764985,43.475825179129721,52.104719132152766,87.405017063427451,136.16908535811771,39.515717315322,19.620852026189606,12.454000655770244,35.509590998290193,50.295408193051472,5.1526770582788028,61.026075505704029,59.02476971236733,17.711874047300501,33.715828921228699,52.817584848839061,32.108816837180939,30.276236894935931,86.455959229482303,72.131102964308297,59.18738143646268,17.488129070558166,36.127867918115044,49.879251062883043,-8.4993669880864342,16.518251449902497,90.432460234458148,62.254918081262836,85.444715250064306,18.589455561617708,25.133735727675692,24.698665928028053,14.248427968335271,49.388469235795036,87.922774276949283,23.383398658747591,17.587193521223593,18.846430750019977,10.848973313875954,112.2792079521161,29.65661598862463,75.598424423686225,12.871740689788085,18.696259295212528,58.293407598044773,6.5002190280118182,74.371191480363052,18.87645475628533,47.064361531419884,30.25098145840585,21.8553806999887,18.447497675184763,98.619726076273821,35.085885330801986,55.514099084993667,15.207365191408655,20.150180119606819,51.553475240722705,45.960960794681831,50.827219821846796,52.763457012088566,39.904216253179015,9.1731333247516655,64.904770953502336,58.662067226815353,25.613970347705393,97.317869129827528,1.8977991202867233,18.156901573588016,88.520359160414699,91.826125883902193,18.823186952751303,13.389944271248657,36.520216739062143,46.666097718598358,59.403348942409153,12.788801870789145,48.014203486052537,9.47557060449037,48.897185430751179,67.233475105338997,92.761944974437952,15.266140763607604,7.2110659022140524,12.928342991283007,32.692416178653474,36.432361526668608,51.782805202391387,27.560463567495336,64.323486707674547,74.017013423647469,22.518863040201666,16.732018499945617,64.305026962499667,18.165888564109043,58.879975046254977,58.976254996527047,73.344273547580428,38.421085612819248,17.082175116843931,19.424942862730333,111.75861362560234,7.3424127602678633,18.86110453949437,35.447551128386891,59.517774450311293,18.984420691316089,92.513110072544819,91.549744887333986,87.481455942446118,16.65007530994448,42.289139257739308,84.825288003520498,10.591391849401159,47.43516438235811,17.478548697183871,13.000081431521002,24.181933133080801,3.6605111538200235,16.490609923298642,79.827315811864082,3.2317569670496931,0.79549907459019065,56.098064044867492,4.4792681071349065,82.957320007360323,21.217884546325632,65.145474902381679,59.55394795770043,10.489376031611322,22.748285158096508,17.476622156015051,44.107368445890856,66.869913473632423,28.125809467582165,14.29183249936289,113.17315976688936,20.833350490508103,18.523835591788899,56.186322033531013,34.995182052614595,90.215018048428576,80.002289125874753,19.957933927104477,89.236053378038022,46.505415669000321,60.68797072142327,-2.8060243283101767,22.38342257155789,14.548884559439236,17.398316806319976,16.630311867011837,48.136609347223782,84.31862431179897,22.695162650032,54.317668288259185,53.17841453146864],"type":"scatter","mode":"lines","name":"LightGBM","line":{"color":"#2F5496","width":1,"dash":"dot"},"marker":{"color":"rgba(255,127,14,1)","line":{"color":"rgba(255,127,14,1)"}},"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200],"y":[66.059085069569477,37.422583691281822,56.219846324568138,58.08314799844414,60.100372644096424,48.635387847037265,6.6331081300861499,49.378949926497427,55.340765274335325,52.454441188050801,57.498544706679773,55.59977697422665,53.99636739135552,51.228157158442727,3.2514451503418442,46.260661000488305,55.949978409927368,6.0573891589865454,55.883391893449122,43.482852279013478,56.515458340915693,64.679269096722308,8.2597600765474652,51.855040011519023,41.777869331720957,47.397965696135842,42.051064571466554,50.084209507016944,39.651196487953733,37.891280516942601,40.529395318126021,32.780785755451497,45.383190205390534,36.115452839848317,30.47281839045413,42.105502869442574,40.437467480209357,34.520999250958177,57.09370362780232,64.285964751756282,53.643850624892472,45.995445965136177,45.321035807747172,40.965444884410722,57.645277144824583,45.289239755649341,43.767298830510512,62.031443262793083,54.688151900469251,51.884333311899908,-0.26275442928317716,4.6021950581488511,52.397658016353361,14.704988548501262,53.319698787557229,62.164724997750582,50.340903464742219,40.887504269589101,35.700367047952227,27.92678653740953,33.652306747849941,43.296763753734062,31.094649088774954,53.294469140198657,48.318260139173582,40.292502577531941,53.18984860376812,2.8533292850699752,50.078725783803939,45.168797026643119,63.210730415976222,52.776979176440015,51.792483511501487,10.079625701939939,50.447909887535097,-1.1849038694661829,51.773004152233767,50.52368258157108,56.576685565504832,48.971848372851682,4.4878611455711024,49.670210759754468,54.460277057589984,4.2995096102767647,31.35510633470804,31.343002034250059,30.749367299518937,42.28942411759045,39.502255637013953,34.445963202757063,38.787541468196125,8.395050052992552,65.946274482221966,64.63451534598704,60.862685382215915,51.801098382046291,45.542974098561288,53.496766087445948,46.967555518437045,57.815304960423724,61.307857041757444,57.121027212472029,63.933053117156952,41.409429456080247,2.1066914575846312,44.937611287092984,55.140489959254658,61.054144584982737,52.775611679648705,55.913886241403368,6.7409914521323273,54.760255824415111,49.553635763492942,51.5471928430917,58.360948625897016,9.2474655258390683,36.456905424252632,39.895481027468023,30.918278675543306,-8.3565806784900687,41.432259676746668,41.038830415263774,32.45571520952241,41.830414587618954,39.458279159825501,32.617610600972696,47.929870149746669,49.149414478243749,46.525102559456748,44.085895418814637,54.412676426008076,57.212353857771227,56.340764276847914,64.167298791719105,63.11591274383526,53.298075616112079,48.993340909129671,56.074592276192384,64.761764070640609,62.188073741187054,60.190224052709986,19.89241169082397,58.247198208391509,58.227027102761006,55.511745783710644,59.236216776691364,52.690402945180772,49.400997555760682,63.235924936518245,64.74283833882518,57.668236505165559,60.126948152798064,51.992112551321782,56.173196215871904,43.970526699641901,45.65375359448889,42.760582341918749,38.820335950686626,46.563113098540995,44.033663523459786,39.15124047001472,25.070546932092881,40.970543056842693,38.822759056269241,-5.7921815731456121,39.88197461809613,65.717733609830617,52.828532239384799,52.564570167187817,61.694334343075674,61.782614407354338,65.520186366347431,52.480829355572872,62.69609929408589,69.239676333698327,55.077672607900645,61.932925101306907,10.659218349461035,56.575604306507671,67.352264311819383,51.722288351116028,10.887820155704397,64.500796503386752,51.901082171324276,59.325189233268304,52.204077938574116,64.652540105784368,51.087939181426009,45.056421508361929,31.398448504820177,-9.5555846069514132,-0.74727778228953667,50.915261548936947,43.218577500059411,42.616142125549239,48.565787085115041,47.723894657053961,44.218689955732394,59.581996995570471,65.333295813594802],"type":"scatter","mode":"lines","name":"線形回帰","line":{"color":"#C55A11","width":1,"dash":"dash"},"marker":{"color":"rgba(44,160,44,1)","line":{"color":"rgba(44,160,44,1)"}},"error_y":{"color":"rgba(44,160,44,1)"},"error_x":{"color":"rgba(44,160,44,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pred-timeseries-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;5.1: 実測値と予測値の比較（テストデータ先頭200件）
+</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="誤差分析" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="誤差分析"><span class="header-section-number">5.4</span> 誤差分析</h2>
+<div class="cell">
+<div id="fig-error-hist" class="cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-error-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-313958878ff64dc419f7" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-313958878ff64dc419f7">{"x":{"visdat":{"32186b804031":["function () ","plotlyVisDat"]},"cur_data":"32186b804031","attrs":{"32186b804031":{"x":{},"opacity":0.59999999999999998,"nbinsx":50,"color":{},"colors":["#2F5496","#C55A11"],"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"histogram"}},"layout":{"margin":{"b":40,"l":60,"t":20,"r":10},"barmode":"overlay","xaxis":{"domain":[0,1],"automargin":true,"title":"予測誤差（台）"},"yaxis":{"domain":[0,1],"automargin":true,"title":"頻度"},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[-7.2251016388826628,-10.184113350643841,-31.051757872777806,5.9201156875553664,-24.918546184344834,-13.460902867377982,-11.006185909281257,-9.7185112641173248,16.461485444003486,0.11238844855064656,12.356451422550961,-10.479309029983312,-20.045934786873495,-3.7366744031966022,26.158367400934473,0.25955941535432459,35.318304436098231,4.4335660370414187,-1.7879551875938091,11.919757965550339,7.4030784860825349,4.9497314298870947,16.884941989428228,-4.3160474536063802,13.848533151580497,-11.180511237402687,-10.336000508935083,-47.732824724804765,-3.43290929871457,-0.31996290237435687,24.196091683618945,11.056250569135303,-11.473875401281418,21.384560451622235,-8.9441705317089912,10.58206798756261,-10.965667933740942,29.3248998724073,0.18330505714732936,14.639642319372072,10.364681359536036,6.2114809530813346,1.6437451196790143,-6.0067155532235015,-1.5241748208702788,15.104719132152766,12.405017063427451,-15.830914641882288,-20.484282684678,8.6208520261896062,12.454000655770244,-0.49040900170980706,19.295408193051472,5.1526770582788028,9.0260755057040285,-2.9752302876326695,12.711874047300501,-16.284171078771301,9.8175848488390614,3.1088168371809388,-1.7237631050640694,-5.5440407705176966,5.1311029643082975,-17.81261856353732,6.4881290705581662,-17.872132081884956,26.879251062883043,-8.4993669880864342,16.518251449902497,20.432460234458148,18.254918081262836,-25.555284749935694,18.589455561617708,-12.866264272324308,11.698665928028053,0.24842796833527103,15.388469235795036,-9.0772257230507165,11.383398658747591,-1.4128064787764067,-5.1535692499800234,-8.1510266861240463,-17.720792047883904,-9.3433840113753703,2.5984244236862253,12.871740689788085,-48.303740704787472,1.293407598044773,6.5002190280118182,-21.628808519636948,-5.1235452437146698,7.064361531419884,22.25098145840585,17.8553806999887,10.447497675184763,-9.380273923726179,-3.914114669198014,-16.485900915006333,-25.792634808591345,-33.849819880393184,-9.4465247592772954,-15.039039205318169,3.8272198218467963,16.763457012088566,3.9042162531790154,-19.826866675248333,20.904770953502336,4.6620672268153527,18.613970347705393,-37.682130870172472,1.8977991202867233,17.156901573588016,3.5203591604146993,-4.1738741160978066,-16.176813047248697,13.389944271248657,26.520216739062143,20.666097718598358,-0.59665105759084724,12.788801870789145,-8.9857965139474629,1.47557060449037,8.8971854307511791,27.233475105338997,-1.2380550255620477,2.2661407636076039,-1.7889340977859476,10.928342991283007,-7.3075838213465261,-6.5676384733313924,4.782805202391387,4.5604635674953364,-2.6765132923254527,-4.9829865763525305,5.5188630402016656,-46.267981500054383,25.305026962499667,7.1658885641090428,22.879975046254977,-16.023745003472953,-15.655726452419572,7.4210856128192475,11.082175116843931,7.4249428627303331,-40.241386374397663,-8.6575872397321376,18.86110453949437,-6.5524488716131088,-14.482225549688707,-15.015579308683911,-22.486889927455181,-6.4502551126660137,-21.518544057553882,10.65007530994448,17.289139257739308,25.825288003520498,8.591391849401159,9.4351643823581099,-1.5214513028161285,2.0000814315210018,24.181933133080801,-19.339488846179975,-0.50939007670135794,-11.172684188135918,3.2317569670496931,-25.20450092540981,0.098064044867491873,4.4792681071349065,8.9573200073603232,-12.782115453674368,12.145474902381679,13.55394795770043,10.489376031611322,4.7482851580965075,10.476622156015051,-5.8926315541091441,32.869913473632423,-2.8741905324178347,-7.70816750063711,-19.826840233110644,9.8333504905081028,13.523835591788899,4.1863220335310132,-3.0048179473854049,-33.784981951571424,1.0022891258747535,-10.042066072895523,-34.763946621961978,-0.49458433099967891,5.6879707214232695,-2.8060243283101767,-19.61657742844211,-1.4511154405607645,11.398316806319976,10.630311867011837,14.136609347223782,14.31862431179897,8.6951626500319996,-7.6823317117408152,-12.82158546853136,-22.718618889915774,32.83371777794477,5.3494202768299921,-17.289676774297959,12.16407386018092,4.5008281741495679,15.150431771986938,5.0895697776237583,29.979836505971079,-11.983490197571562,3.1765829792522879,-8.9132983488068014,11.03368025379946,-26.178298156483443,8.5268047092447148,22.69242144747956,12.102553730291012,19.090755050921441,-3.2701347782812391,-36.598383154065459,-1.3429460812909184,-7.4862757935664348,-3.1266354595534853,14.329503453280978,-3.4499885486865054,19.992114817591631,-15.112457752216358,-7.3198530936665591,2.5671211986778246,22.594769311909285,-19.172352835567512,2.2534125245953334,7.5501521102406635,-7.7827948711374244,18.189564559513954,-28.371612573588184,18.671579231540424,5.9117007002278896,9.5286921951190173,-4.1099658578808107,9.7377859423694559,-3.0506696168450702,-3.3128810634470227,-11.213784829752655,2.7740806882984934,19.224889242594386,-20.551666302630693,-20.410273410716428,-4.7165713933750055,23.076334733521456,-7.6208515835198556,-12.165841630309615,15.27672801700413,16.974465771660981,3.2335614263816979,-13.278201108913905,-4.3173212573746333,1.7965218822453046,43.780136334683519,-47.171300401391932,24.262999992839152,-2.6462324503103147,7.7303037913234078,4.2368519702567724,9.516388356360606,17.533356874052753,5.232050231194056,-19.22187012455646,9.6394334614381556,15.038531948318719,6.2618807621706765,3.9884954099365544,-17.262970075989003,12.684334252526583,-16.47516025856504,5.4870736412212109,13.450946599183233,21.115159632328467,1.4558123170973118,8.2538364327233467,-6.0066963424052773,-7.7397400342832334,-25.945766716624625,17.027483646593062,3.4502565730762456,-14.648160585458079,2.212884480585096,20.86536676388959,20.739916442359458,13.485038463051888,6.5418835095357935,4.7739318995676605,-16.367117967401377,16.541015187834159,-39.941640525743679,-0.89230647020031384,8.9194937543981005,15.225375078380068,-5.2399049638068647,11.336083271887825,17.776839558090472,5.9390544474322411,-3.7207392222975813,-27.845527124305363,-14.430375016195178,14.029113416790064,36.153587601715856,-18.099197678914091,-7.5167428524955042,-14.709345213774627,5.1139211907685329,-9.8109099545865845,15.934796324333156,-0.25984928080048064,-9.8523422765501181,-1.9505899446847508,-13.910807232963762,5.4928639324740658,-4.0852490029162034,16.519089564860366,-4.533546250125994,0.45755577869840636,-15.322770866556837,3.1822789001536691,-10.887316393571247,-5.3871285445729598,-18.001277034930595,9.1114882154539103,-10.648644907763934,-22.073945418626153,-10.617831808271347,-6.2065125256918527,12.872228069041626,-21.509270274099514,-3.4331449259413223,5.2335513237712377,1.4781232063769174,-0.081537420818010631,4.4386640254417973,4.7711474856320422,13.834490256390094,-1.9129812510521162,7.3026743838367096,16.658851553882545,-1.935021285704515,-39.730126362827718,1.779239397962705,18.950017359711097,-9.1571605982326858,14.258277520583443,-9.1936118594299252,-8.8703505447117124,-0.90641968963032582,-4.8783609193057487,16.459821539663153,-4.4536706520298495,-4.4625516693058778,7.7230018844081627,-30.537988928556665,-6.1408301855168226,7.3935790320694323,-4.5224240191144531,2.3294606776293847,-4.0381945392163736,-2.992581322969059,-9.6582013963855644,4.4629595892375029,-30.454784676165239,-7.6172255653871801,9.6689933874439689,-1.3302360504418829,8.7539423380407442,-8.6678824082668768,8.7730124052316114,-25.389179745901956,-2.7178659941190375,5.0710670761112056,-1.4497254841006786,36.009110694712035,8.8446451912411277,-2.9286129943304964,-43.902639464179188,27.499404328304877,5.7044305070994881,5.2145938865544572,-18.237915909672694,-19.598950705732662,-6.1762307669841618,-7.4215041201103489,17.906760938087075,5.1348041772164521,3.6691148324307949,-2.6477403907958177,-14.022887767791431,0.89326834459781423,-12.394845092420045,-13.851952897256254,-24.147987819958367,1.1897921359031045,-18.015207599585835,1.8820609615951085,-6.864463956008855,14.383535840689536,23.980896828633263,-16.473653177438301,19.303780035085886,4.2794535711409196,20.342555185601491,-8.136100967622653,-4.9822915021036067,0.42318689460475589,-3.1190223974493456,-27.395088453019024,3.793051372920921,20.581689439334824,2.833130542583211,-9.6788306737530405,3.888120917237913,-15.859666155480411,19.092054659239128,1.4612397190346513,-14.242251574515215,18.813305857221248,-29.600075843371005,5.900940274821405,18.619889778582202,12.51221546861432,13.181771951709194,-7.7909693108621596,-17.966061923699925,-17.786830457086381,6.3098963934869374,18.042954956324117,-27.574845952788706,15.295815144655332,-1.5151824692074456,11.284917300203801,28.520952037790934,17.5735475103757,8.2547385709885788,-1.0359249711488765,14.332998411508701,-21.194814182357412,35.142453998722772,19.168019001585201,-19.464540323040609,-3.361464293885291,0.77501697315267393,-15.64776566338881,1.43359712792099,-5.5466227403523476,-3.6052076210199573,-8.5257050819204494,-5.8544299549215424,-4.1449688287702315,11.44669086034682,6.9668957145347647,29.946872434658644,22.678436114767127,1.9635250550519174,-9.573487569578635,-0.6895821248362779,-3.4572793335781995,8.2822170353258997,13.494995862880408,-5.2554036988895518,6.5249036598674408,-0.50476626065548047,-5.6886860048092558,-14.243532682407281,-12.396163117793023,-9.9725289764565588,7.0439200947770928,22.337992107533722,5.5132656978853234,21.090767467515775,3.9839832936708319,-23.207356515616887,33.363281512318594,-15.506900327726754,2.9460049421577423,14.728342576928497,13.080278595952223,-7.8200027148127162,-19.788652166356826,-48.200567006554735,18.926143386805592,14.608512822609178,-3.6989441329455772,8.3422737662670059,17.177921259894447,15.578003225886032,-8.5690931528138918,-10.983356855809262,0.40625760896466545,42.560364238716261,-27.287231960131365,13.627634451712545,38.03332585334006,-18.214108770880408,-27.197584073206698,-9.0745229816833017,16.505370551435604,-17.92695807183128,8.8992039246953283,-26.834499967213944,6.4367537270043726,22.562629326642984,-27.448196829952842,17.615909414021427,-2.2204371501586593,3.4213557647427422,23.133314605463603,26.455416000017621,0.65499574313169973,45.677973415889227,-16.682921776616269,36.325399757264286,-4.8323060766380372,-17.906243592593459,0.59221939903967069,-0.95434890906662417,1.3535120349177845,-9.8151504012917314,-0.15557166340781592,34.674712228465083,-5.2892332626670573,-4.4855348486634519,-6.6943346811393383,37.828745381541829,32.041753898948649,-11.879622073554968,-17.538412384568691,-15.876545046414535,-11.584104488772224,-0.59301269107159982,-16.01138292618851,29.130097906823522,1.6193589579236942,29.369892919328585,-3.1722198433048199,7.8090754599523109,-8.1851602066778462,3.7308402227294266,9.5583845193538082,-7.7400605499326112,3.2996946218480083,-7.7108562785968502,22.375210189864944,12.437597678076703,-6.3098955515512216,-26.844380746721626,-23.492822805068215,6.5742253331122669,-4.8031394100892157,2.1687309254065568,15.807181760729467,17.728983927803348,-12.336192123333035,11.888074065045686,-1.6179976554413287,0.50026323488032531,9.7499256090460875,4.3355851778832317,19.08391935402291,6.3142517360605694,20.394609427696011,40.138934629110025,-5.5274257523092025,0.06608315212220317,-18.147855277948111,-28.480836970077473,23.370392726867749,17.510656602720797,21.896719358138924,-3.2509880670575413,-3.0371755263960551,5.6702334041113591,-2.946109550158603,8.1832790724984719,32.537599844678262,-6.734325503224099,-7.0139733924093548,5.9229368241932434,5.5428929167638721,10.092150667668662,-6.2759912391281887,12.187223367668125,-7.7570764709267621,-4.3194629236017406,11.908609306865209,7.9873920489588102,-28.030105803499211,7.0280720544312949,-24.136715096561797,15.27286529970964,13.369965763799375,-5.1525535720624447,22.984983684798394,-5.796435512603729,-5.8773351406298389,-11.67540204802421,-2.521154967278683,13.507829422459594,6.6403929466901772,-9.1461072076479297,1.6743062777304374,20.503374394267158,24.485261952491271,7.2966915466458744,-8.5662075081830231,-11.083601878831871,-3.0779019564865564,3.9979052460086777,26.624504644563473,8.334296581570861,19.7141711051123,-18.746102869608606,0.23964595701724534,-3.3255524130971708,-21.338668711082548,20.232511502984906,-29.708481457211441,-4.9601390010713722,12.805775830328713,-6.442909971423731,15.400451706940576,33.615742491123669,-4.9287421360705537,21.93439511671545,-25.757890963223247,-19.948519243287279,-3.9106878050265159,2.437806491251223,-12.877926213291946,-2.4954650813989403,28.112920956797375,11.449526622250517,22.75563256708493,-4.7359882306040006,17.414319603412451,34.000985175683901,-30.916011446207904,-3.006475490101522,-25.684510243680634,0.9312601424765603,-1.9345743146185796,-0.81554044142363225,2.3986328890387227,29.600831579788768,27.076886661443382,-13.399926078510273,-20.661956228504081,-19.990111650454445,-5.7893542645995524,-13.048427640000739,12.663074656261317,-0.32359965428937087,7.2614218964360475,5.7791615796560336,-22.833239145729266,4.3018065584241754,13.417445795812512,5.4516362216898528,18.727157943315973,27.533471578645077,12.183148240487483,10.403499037498776,-2.9711051476307517,-20.782612946654428,8.7777567796819369,0.85002469744111764,-0.1989192801279529,4.8576214759222758,14.039678044716098,14.973051429252408,-1.3886146735800828,18.363271926599353,9.4412060287704662,2.5030716756344997,-9.3697371215921663,-8.3901005514868672,26.158219208508555,-6.203523981010477,13.744520061944428,-2.8014474642908738,29.10727570729275,29.476634134571739,-5.7292016976408888,19.970144160126608,26.448248499466793,0.2526117718902583,-0.46423059715375814,-21.225261136715474,-5.7695691771917836,9.8861256362781589,18.447607347112879,-2.4018579788444754,-1.8320463463010412,-18.66910775231127,8.3665161464625584,4.357748792233977,-16.997512690792611,-10.238664013195546,-13.704380605445522,-6.3375469141730143,15.931756097047014,7.7078415965499367,17.760245338031677,2.4974185825164454,8.3560110194666635,10.22882819604834,5.1890113972764622,2.3556277014160685,4.3809597048557123,4.7345592397130991,-16.828330472657981,20.643750675827441,6.2161745989664325,11.30785036342796,4.3228199420504154,18.656890574133527,-31.751470664410434,-5.8785410843915429,5.0232652510067481,11.486136411709694,-8.3948386869893881,-12.222084896328575,-16.203195811093792,9.6663089632741048,-7.1351995559987529,18.676629987811229,-2.7816013581743686,12.192985863986934,-23.10792983555352,8.0176638538688962,-11.317835807204304,6.5257186518348647,12.081980522180686,1.6864347304531577,-32.803769940744935,-9.1606921762610085,-2.9119943044152024,33.533506199660025,12.224503423626082,-21.18129883503903,-5.9008377494742845,33.27635159901601,9.3038384502839904,3.8984873562990305,25.13308171640881,-20.804338461179604,-13.127471650486228,-22.188801024652605,42.743562053597728,1.6716969144623022,3.5722368242927303,2.7200702951185454,12.495140193139129,-19.281769949559475,-1.5687519295911159,-22.836939171617402,-1.2162564013074046,21.453805669801582,-3.2153710505246664,-37.926703484311389,-13.761099001551685,17.30415831857897,9.7592412240889814,-20.507516683419055,9.2612573731918673,-15.126477847750905,16.810355647838463,-19.054003088006766,-11.407467433555844,-25.903571313133494,-14.51816394808742,-13.93314598799418,14.222310785612535,-11.452582572283944,-20.813382392664309,7.7923109325528372,-0.14751968764998935,-4.0009989683033496,-19.713503956227072,0.042266388584067727,-4.7755906718990175,-15.421577504633973,-22.50833614350649,0.85687129070934986,4.1325401408236679,15.621310715160263,-3.5965697706201496,-2.6429928958970095,-8.2494281140522681,14.167296536139418,15.901048301527894,10.996784099368568,3.2858288318061,-6.2961133791717145,-16.838321830135488,21.323506236514124,3.2022351769953161,24.448382673091416,22.328126885520987,7.5252315017233826,12.286102718122605,8.3765868048672019,7.4110579758454946,3.5915435431860283,19.761020591259232,31.210452588133862,6.1057693087094957,4.8656800438299399,-8.8817308796616175,13.676892144182919,-3.9010146770419993,-11.360073347827466,-28.024614504319239,14.986230451706192,25.891586956615811,-5.8178524214140879,-4.0271765620128406,7.5640559502501041,-2.2841093812957354,15.258643700085287,15.99054600932948,4.1543661147606912,3.6450925314671423,0.0778298813963616,20.03467200624431,-1.8322644078889212,-16.873603979977588,14.920962440730897,-27.589841770929336,-8.3287683538186883,-13.339285670556507,-17.49675541524087,6.216004150864336,-12.724037140015447,-11.772227642817391,5.6448787615417189,13.335512359473578,-31.959038186654169,11.330431026447926,7.2704654752892424,-17.83483573649653,-0.91281656623668539,-12.85486335732995,8.3780082761394681,-9.1924787378868018,-15.586884779211022,-25.438347777243173,21.463968469268309,9.8352597402182198,-3.8643831524328949,5.8837365307419844,39.163035593336815,-8.6681064800847096,27.129526023788216,6.2563400189500555,1.2682765023045093,-9.9729523511188916,-22.01070450480421,-2.9323272479386944,-10.938935600624987,-3.3148954297960671,32.227406795225285,23.606064886082777,-4.6924268732842975,-21.229509882552293,-28.737914762309941,-3.9169998823012548,8.6560588845109798,15.961740962015583,-0.65690727496195223,-1.4133405724836052,5.8451391396108221,-11.405333609342719,-22.255579700105592,-8.5768224141306177,-11.372337093000226,5.7261737628559928,-8.2607928310961505,3.7841022645154112,2.3480185480316962,27.169448229545409,18.961810284314211,4.2348242494782085,3.8426998621449684,3.974913065924726,-11.207269935721882,15.095021948340314,-5.6534914513160412,9.4791180132587023,21.532565414716913,-6.9427451583247972,-15.149316125637721,-17.183930157480489,3.2449673095869755,-1.283269832197746,22.465650914429759,12.609320577651467,11.498837757127916,-6.100538506108343,-6.9747495658454,-23.867556768657884,23.792554041947284,14.071171911360253,16.019239284929107,-25.420170452447095,0.93835809957698757,-25.502549257780345,-38.469660349626025,-8.7152553454604629,-21.503928194583608,26.105913836729229,11.875664176774073,-11.476698417947858,-11.738146241780839,-6.2601341104125439,-3.0227774967296313,3.0929162903416483,-17.904861540847278,-21.878525135077041,-25.69395636252969,-26.169085861549306,-10.945593764332074,2.289526472694277,-27.03674842056374,24.831970835091237,13.318101443887713,1.1486714908694466,-10.909624672746503,9.5216465537900064,-22.162055899218082,-9.7433024202279626,34.61549755632501,3.8055254328761485,4.0351213257209082,-2.1209031700188916,3.8442764980158302,15.668285170957056,-5.9136333963336725,-10.364371803340831,-2.8833479807561542,-8.564252333980928,-50.06005923942385,-9.9885559561088542,3.2784530061115333,7.9432036919535705,10.097840770628068,-14.934798349432217,0.36318052828690028,-1.020987950069042,-1.2247727672105633,16.623934145528942,-2.7391666049995891,-6.4125253054019709,-7.4341399399328054,6.6965321278117216,-4.6808797562298992,-26.849249939544634,-1.6243576104244539,4.3300215540467448,-7.7712299374890677,6.2054894117738115,20.155931902631572,5.9568203269160165,4.9934037628145518,-26.076061771411929,14.944915649958794,-25.706286208191131,-14.534113445916731,-8.0801246200691708,4.6671891245682673,-11.607515091904112,3.1359535429218317,16.418239914656837,39.619238887318055,-19.756675624687027,5.8576988848265188,10.849892648721422,3.9335609865662207,27.16997447810148,-28.208727374037728,-0.0070561302130585091,0.074084700489279953,5.2447623063853399,-8.3712814566227962,-16.712256881012266,-6.1412855071512489,8.0619607370330186,-37.153137592463423,-14.823096540074118,14.495569802621326,16.440147717923551,19.05823346030428,0.91263876954818102,-17.073953951454286,13.727757783994658,-11.519954932208975,43.905538976143703,14.763674580906653,4.1393815021093161,-2.0580320756305071,1.9172417869984884,-39.514291627755128,5.3770349069415033,-20.793108371749042,-20.583520655819655,-14.978717941842703,-6.1362944056321709,19.049277207180495,1.4191098760603964,-5.5808450757394752,-12.149508379267353,6.7915171416552873,15.262389318200881,2.9964292353704565,-13.089744600222076,1.0799889117797647,21.03173628055487,5.2489130455301947,-13.232087228980134,0.71617236660921435,-1.8752603373611123,0.99836241063947284,10.345062914296648,8.2322729191533028,4.9142227283730051,20.758615530851202,-39.977900055393917,18.405358579664945,-14.800167552744647,-11.38119064993883,33.587033104495447,13.084284225763954,-15.14690925048761,-7.9009501549052175,9.5655763051578475,-4.2830170680271422,-5.1895747798079981,10.31261833834759,-9.2623613934312132,-5.5386453498288404,-3.0266098017247174,-7.1749074285216601,-11.124718003934973,5.2165141846002534,-7.5007560750042046,4.8245874651906604,3.6787508498468213,-14.292305820371375,-10.36532726332398,-0.70660549684321694,6.3740363548732688,0.9185060172880668,1.446492929563135,15.970576911318602,20.133554502699489,-20.157397003317637,10.838699262116606,13.108295005947994,3.3696555014217431,-10.24322887008438,8.102079262519311,12.148356503934853,-12.975056428380164,8.7117921093090587,4.9879966109585041,-6.4634262028167697,20.160379635168901,2.8913064633716203,-1.9738240540969798,-21.978292263347043,13.544945465330548,0.020708740592738195,15.157383034091865,15.330406194665493,16.632528838324419,14.63148547575409,-3.678265937398038,2.3117777645373394,-12.139748420111687,12.146092335168959,-6.3700425768906541,-13.510731916972148,-11.712693319844675,14.096895985857458,7.1707375573046725,-5.1901021251666002,-6.9505750321504305,-26.447425046501678,27.003293870100038,-20.300208539691369,13.311816971846696,-15.532472205246648,-0.72575567877163394,11.207660685238821,5.2584162356745132,5.776045436719869,-33.500906447080474,-11.07605637635595,9.8215057724932713,4.3599318957680282,4.9077257103074174,11.911694618064651,13.431658215946131,-2.6801577734592286,-20.756630219168002,-9.9346596421552995,-11.459931735410606,-14.9460836696119,-6.8654608786062568,13.34724562558543,15.946824838242007,9.3856865054750358,10.562681044011036,7.3730664841769027,12.655041092297509,8.8094590152479952,21.25617593766431,-13.58929123371853,-20.944743874790362,-7.3956190099230561,-24.900960601269659,1.2547882803188735,26.860137415000828,1.6880971154792093,21.479848225412624,6.7904137992800457,9.1804669863250936,10.021232641337946,2.7279506814844012,10.449488130340754,-3.8999346386383138,-9.9223157851695092,28.275014836701303,-8.5943059288282058,-2.3403777773464434,-6.1416702929610096,5.499836333057317,-10.107652221944925,-1.0913768463209372,-8.2536306298645457,11.517810654380753,32.939003147763216,4.5061507934501304,24.538566001679033,35.148216592047888,9.3813578309770094,21.890171869457021,6.7018886310476162,-30.288060319884096,-11.975859870111798,8.3969839979808185,14.780808213421366,19.406733797924232,-20.390338027582622,-9.224413921727951,-2.1475048212635954,-3.6014776347918342,6.0150594143427725,-21.822716623551699,-1.3965571618361707,27.979940921780127,-42.716539360709426,-0.10901134109414556,26.787084976608455,-8.3450399873198933,26.725639899986462,15.168300475467291,20.55094410046636,19.896695701676208,-22.792721253424332,-8.4444379461516128,19.065731073281626,9.0099589885112898,15.77626114662246,-17.522168944268437,26.60933689086994,-7.627455385290574,11.583647684025408,0.22180810807294904,9.9951157946006504,-9.0349950451600272,43.220183357709942,17.831717249119507,18.600633944606777,-3.1316987158904404,4.1931023713112268,-9.012161957578428,0.88761025885867184,-4.579458179248908,24.046743455661741,0.17883372628153893,-11.612413971698686,-10.043895682909138,-0.16696123924829465,2.4731499901176361,-14.243473842334126,-7.1348655709064701,-18.776929349491766,5.7721665537652997,-8.9073941237589658,15.808264597294242,35.290021692521577,9.3933256110396712,8.2680113840069964,0.40710556288840216,4.0068961311635292,-31.740274972903435,-5.5886824322370039,-3.069487275706166,12.148016730127736,-2.4905820727107546,6.9497853360086879,8.8224390201043548,1.007389886423482,-9.3730382122310587,1.4087185526736974,-1.4481672400875354,8.9692353446385482,-27.024751232290583,-3.1092575365234723,3.9016655979405215,-11.483107377470354,34.576109238629314,-6.8237020692234367,19.186396653378637,-16.595011528728918,-19.639687504727764,0.72428976636263087,-12.61302146887698,6.4732997502869729,11.602440476657122,2.5460235331309491,11.993513269537068,13.428186865191236,17.731006732956146,-0.20089487123149752,-11.20700642976438,12.614463028196042,13.939199150298066,-12.732118043700524,-4.7780333399926747,-19.289971157184681,-13.885614855044281,16.948490561265601,-7.4653699264221203,-31.255962923233572,29.532288951451612,-20.159076497397095,7.4453510367614761,-10.584922806914498,30.696640736274546,30.285920750748218,-0.25852717305107475,-25.678736975643968,14.298236433468841,1.262646729996991,-12.595462912869294,0.58895240347643352,8.4253875583496765,-11.614182134686658,26.606673804959151,5.9692052435368481,-2.608846950009422,29.597917672420948,-9.9202275870117163,35.837312510403393,16.014041409814439,-18.285509400901365,-4.6123090609275721,-13.918371935342968,-26.812956633975851,-9.1872971255430116,5.5264682249714951,-6.6854855757476912,7.1150617794224686,-4.0798043681521108,-5.0332513441584794,-3.6745582934142718,29.515891986614893,23.737017680164712,16.060500728625811,15.83161286175995,-38.443263560978949,-10.410990567840315,-8.2200686023919047,6.9395143360451428,1.9306531690106219,27.545457013524761,-14.155010053376088,-18.562968665479104,-18.789621527656127,14.325608943246628,-15.853169133717216,15.215178862618068,4.806248340071761,5.7033480294806083,-0.29624377474366526,17.023151314899138,24.217693009728038,-17.263421159509072,-11.444721323973534,-26.761544580921353,-6.07580678326228,-34.935288666638684,-14.483820534011702,-5.7241737991376427,6.6569694408751729,14.147668263417359,7.2903414974583347,-21.162406180947329,-20.851215271546021,-16.74238012898536,11.707213413104114,15.886474029932344,33.833980622319245,-0.365320421471381,6.6758269868530533,-4.5822184080321193,3.1341766922538028,13.235656002484724,-1.2949183676435609,-9.7396079050178628,13.682823423704559,-4.5353600143288944,-0.02954361684094664,-18.523163509009834,-13.432080820210402,15.065784140229802,14.520810090684495,-14.869480727889083,20.08346842247019,-1.7772306158238251,-25.9149677664699,-7.3813350684166608,7.4031704807780585,-19.180118871897676,12.884409386240314,10.032365147034476,15.192981452083274,11.378952425626295,-5.818635781397191,13.441893925826898,-17.655803502594612,-5.8847779062927525,3.3267551925669743,17.289296153878517,-22.250256984646551,-4.3184103050487579,4.3767907225306431,20.281888882505797,-28.530632017575968,10.551803482586006,-12.930727216228654,-1.267698771964092,14.183106694507529,19.365236438519716,25.530343695124373,5.2695646689650069,2.3676118596163604,10.965956549039007,13.165231370940404,34.1729063549611,26.347134930307654,0.73840673283126534,-0.051862032140434167,3.2027694613904565,-8.9043475100253531,7.2355693681000304,10.494147709766843,4.6280845620152178,8.6123838988185497,-3.5478060542534422,17.408348943853454,0.39627281646659185,-13.299493773586846,-5.2901000209442941,17.949321992921522,-12.698116131689996,14.594859569324129,-3.5579518566115667,-0.0013609531314635603,3.6305878486475365,-2.1645998177969688,-0.7633274167700641,-25.45001301741021,5.1973354495871149,4.9157957487050989,19.49342811508777,16.537395128925183,20.573340456644431,-8.5311453371864019,29.534916583739111,2.9152028203568818,6.4822491761598329,-20.851421541543431,-8.6948226629073702,0.52333612975782273,-20.714512547633817,-6.2583867663026211,22.075990022373574,14.999526278960627,-3.8408174728382498,-6.7192222561152164,-11.112040842924898,4.4287101111019354,-29.056695935699651,2.5473099126524659,-2.9603189809495376,-14.745534976831067,-9.2788344215281171,-1.037060690183143,-28.159329591770749,-14.78694723792724,-11.567300872979768,35.03353249445162,8.6089478557457113,-18.077067718871689,2.7234803251193398,15.917711236256121,-4.6035133681245384,-23.070127698623196,-14.696830446160597,18.213514174621679,-10.338913955979455,20.034989673755067,-6.6424123605468743,-13.598024556478009,16.382563019659301,-8.0722718326103973,-2.3029017151710889,-12.312796795578635,4.9968887795984358,-5.2039815019660933,-16.647388710660692,17.51688901229678,18.075053167733749,5.418406252881212,25.530671100729659,14.214305101767511,-29.852799374954785,-13.247354445477612,0.26495350819982377,-21.828835822817503,19.639638781166248,37.388461305299273,-3.6748950632726576,-11.955785572596895,7.5919556401136958,27.007407922788907,-9.4947558875120279,0.12208810452234786,-24.689944036192415,-16.965151131668051,18.255754968395596,-3.8074698958866691,22.396196303717574,-20.962088394469163,-34.639685989046001,-9.7056963383343202,9.9623354439568637,21.965446618332052,-1.6254755121576956,-1.6796445264508897,27.728447130458754,-47.664565411396808,2.7444352612718177,-12.654138739065651,14.751296603851642,4.6095896042767492,-7.8813255481308175,-12.995690553952286,-22.041284386977452,2.0066299600930648,-4.2417141258119493,-9.3985350238085061,-27.381595946221275,-2.2264359112751322,13.386350018110392,-0.092070618085525524,-13.713535223254311,3.1012793973314814,-28.758436557273882,13.65106532570195,-6.9274524264950941,22.353483365393416,17.122278776863304,-13.150821585534295,-7.6242598344073684,-3.6783723858383306,-20.487619550091196,0.65492487245870734,-14.250191239148464,-1.1417078604078483,3.2290026061631085,-49.207663765506211,-4.0720676202815298,21.315288338727726,-7.0245554209476531,-2.6661529866874432,14.646846255201147,3.7496831792764169,-6.7217502851765687,27.880897404013112,-6.4250772732869894,-7.7300263177353443,0.50797928939718417,-24.469899910027166,30.717729135050472,-16.235044417387257,-20.388273155185502,1.9921959451731226,4.1753872110470827,9.4516841957163091,-36.85899859861992,2.9781007949813585,6.6273851530455321,8.9178070045345521,-6.9171143041574723,-1.4544306067476072,3.6592201540005682,14.921557330102498,16.120212337084862,-6.4409092622160315,-6.8961673088814734,-30.727653267369192,-13.762839320495161,16.960631572222937,24.109680041864458,-6.7444758984605997,13.13203862071347,3.9231131220095961,-8.7537615534819864,17.383330725553424,-2.8506092019600295,5.9733880603105867,-2.0710866786339892,-4.355230469457787,-1.3430797109486861,-22.807306635951562,-5.0415210977627112,-24.119538869694836,-25.740145313729734,30.820838656571183,-30.14482269341346,-0.44523092708853262,2.3711065411928596,-7.1630555752315246,-6.9425381383408222,-5.7461050263500955,-8.2220136438436739,13.618733388720733,6.5145985981765762,-0.10213031304104181,-27.554108706441568,-4.3349942376275976,12.545476772978109,-0.13986542349328879,1.3301788789901821,5.70294568146819,17.817541190288779,-7.5720651637310397,2.319761316003806,-3.929782680528831,14.716783282701606,7.1578503536634486,9.1399027493551728,15.051346653133125,11.510457283185367,-26.335597341507111,24.410782217849817,0.38122934899152483,-31.423580966351501,-27.417454972565892,-33.907330847404822,5.9117625037093404,-3.8150999772792602,-18.925769536612773,-1.0647070719407026,-9.1447684805991525,20.864839496796677,-13.850259853433641,-7.8757410845237672,-22.244404372207612,-23.446373683407927,-19.728210202611237,-7.8320281573761186,-8.7224013584255289,-7.7959821479475444,18.664424871181922,16.852337397464723,-12.577494908506615,-3.984308064269257,-26.330748852608689,-4.961999377751539,-22.288464612248703,-2.1248739683475648,17.014453224077243,-5.2223300387848468,-14.322471089483102,-24.863727485639885,11.616205593734861,30.361274880256303,-26.467909614372758,-0.14200987261911457,10.646632335542265,-1.3904878993357563,-7.2370879989941486,-6.3276613924196852,-12.614038783503965,-6.7249705366499484,15.435211371439715,-1.6386981014319701,-27.51568048472744,10.249441944867336,17.01327493522254,-10.895510503026621,2.8345776642104852,14.920610317761827,-10.452063279136766,-13.289706759093358,-2.9042094661879183,-13.491678886634169,15.547312561659105,9.3160369807726511,13.385751937869589,-1.6851209264551983,4.4287354857472252,7.477327921149822,15.273879520790004,-7.7510466996025826,13.838529805962693,-27.370567800763276,-9.7543144126451686,-10.556918453223759,10.581205109049392,6.622929998217792,-4.616497829075989,-15.412618294611654,19.331858773350348,9.1667980284485253,0.099207570744658469,-2.4181121544603528,-4.0907162259203318,13.547893820010062,-15.488351291063966,32.025523709900511,3.4310777732557014,-15.869715747038683,-6.0609460192971483,-8.699868365159432,23.078804893446044,-13.572325679912367,-7.7898217003100143,-10.502945034102749,35.265447455054741,16.94187133921087,3.8784335670341363,10.58632818913145,2.4386876881243778,12.706213050444482,-13.960218168397859,5.060964124917561,9.1007915780317141,0.063915165974844257,7.5274136165977747,-8.1832056704312208,-23.085392130542459,-20.080008055140851,6.3344986272680472,35.323666704061537,-3.5834952591250087,7.6452536747471935,-12.483502228137986,3.7097690311860418,5.5435399221102344,9.9913512179430022,-5.5571452198594571,-3.5706949735028104,13.484505163873324,10.923633633456902,15.38601541490457,-7.8532180516251771,5.2294881810519769,-14.517223104145899,1.8852380891395519,23.379663371632073,12.101403884755783,-19.816262265649648,16.988121956618855,2.5647096745503433,-6.3259583739546201,-40.339238436140732,-9.411387893717329,-9.1368115131706844,-10.598178325047499,-17.956708878233119,-6.8324982760886996,19.163062648267395,3.2536683760798084,11.743999685598849,-16.180392623688334,-14.600484575737747,22.028172865741134,-23.985809611424571,7.0972353260924876,-12.324135877340222,-1.3008448705920443,-18.016567516538117,27.308437343333509,6.7640778320610764,12.788764156966794,-7.713686117948555,-4.2345563352486124,7.4969965914092498,-28.247711972498294,-5.0188341696504075,-26.908425293586092,15.743700094670842,-3.4776316707541568,-2.822261221613001,-6.0340338280000765,0.0848954540986675,18.373966736946645,-21.577516421293112,-19.05105150479622,2.2125341694180207,8.4010716429129815,17.925201563697044,9.5703115666783134,-3.5984405363863203,14.988145274417805,10.228421297050858,8.3534343800676769,8.8826279844705169,-11.603655335009911,-29.681573987111925,2.9146461150917418,4.2146841766139573,-22.904316621988475,-4.9990582188255797,15.173212652932136,-11.388968695288902,5.1709004458148851,25.834168131129907,-2.9900398855878052,-19.400721079862919],"opacity":0.59999999999999998,"nbinsx":50,"type":"histogram","name":"LightGBM","marker":{"color":"rgba(47,84,150,1)","line":{"color":"rgba(47,84,150,1)"}},"textfont":{"color":"rgba(47,84,150,1)"},"error_y":{"color":"rgba(47,84,150,1)"},"error_x":{"color":"rgba(47,84,150,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":[27.059085069569477,-45.577416308718178,-26.780153675431862,10.08314799844414,-71.899627355903576,-23.364612152962735,-6.3668918699138501,-53.621050073502573,-42.659234725664675,35.454441188050801,8.4985447066797732,32.59977697422665,12.99636739135552,11.228157158442727,-8.7485548496581558,-14.739338999511695,19.949978409927368,6.0573891589865454,-62.116608106550878,35.482852279013478,22.515458340915693,-47.320730903277692,-3.7402399234525348,32.855040011519023,-16.222130668279043,22.397965696135842,21.051064571466554,-40.915790492983056,-1.3488035120462669,-28.108719483057399,-27.470604681873979,28.780785755451497,-10.616809794609466,18.115452839848317,-24.52718160954587,42.105502869442574,11.437467480209357,24.520999250958177,16.09370362780232,46.285964751756282,-26.356149375107528,-25.004554034863823,38.321035807747172,28.965444884410722,12.645277144824583,8.2892397556493407,-31.232701169489488,-89.96855673720691,-5.3118480995307493,40.884333311899908,-0.26275442928317716,-31.397804941851149,21.397658016353361,14.704988548501262,1.319698787557229,0.16472499775058225,45.340903464742219,-9.1124957304108989,-7.299632952047773,-1.0732134625904699,1.6523067478499414,-48.703236246265938,-35.905350911225042,-23.705530859801343,37.318260139173582,-13.707497422468059,30.18984860376812,2.8533292850699752,50.078725783803939,-24.831202973356881,19.210730415976222,-58.223020823559985,51.792483511501487,-27.920374298060061,37.447909887535097,-15.184903869466183,17.773004152233767,-46.47631741842892,44.576685565504832,29.971848372851682,-19.512138854428898,30.670210759754468,-75.539722942410009,-34.700490389723235,-41.64489366529196,31.343002034250059,-36.250632700481063,-14.71057588240955,39.502255637013953,-61.554036797242937,14.787541468196125,-31.604949947007448,57.946274482221966,60.63451534598704,52.862685382215915,-56.198901617953709,6.5429740985612881,-18.503233912554052,5.9675555184370452,3.8153049604237239,0.30785704175744399,-3.8789727875279709,16.933053117156952,5.4094294560802467,-33.893308542415369,15.937611287092984,11.140489959254658,7.0541445849827369,45.775611679648705,-79.086113758596639,6.7409914521323273,53.760255824415111,-35.446364236507058,-44.4528071569083,23.360948625897016,9.2474655258390683,26.456905424252632,13.895481027468023,-29.081721324456694,-8.3565806784900687,-15.567740323253332,33.038830415263774,-7.5442847904775903,1.8304145876189537,-54.541720840174499,19.617610600972696,38.929870149746669,47.149414478243749,6.525102559456748,1.085895418814637,7.4126764260080762,34.212353857771227,-10.659235723152086,-14.832701208280895,46.11591274383526,-9.7019243838879206,9.993340909129671,45.074592276192384,28.761764070640609,-12.811926258812946,-28.809775947290014,-11.10758830917603,52.247198208391509,46.227027102761006,-96.488254216289363,43.236216776691364,52.690402945180772,7.4009975557606822,-10.764075063481755,30.74283833882518,-57.331763494834441,-37.873051847201936,-57.007887448678218,50.173196215871904,18.970526699641901,-13.34624640551111,40.760582341918749,0.82033595068662635,27.563113098540995,33.033663523459786,39.15124047001472,2.0705469320928813,23.970543056842693,-52.177240943730759,-5.7921815731456121,13.88197461809613,9.7177336098306171,52.828532239384799,-21.435429832812183,27.694334343075674,8.7826144073543375,19.520186366347431,52.480829355572872,44.69609929408589,62.239676333698327,5.0776726079006451,27.932925101306907,-20.340781650538965,34.575604306507671,-65.647735688180617,40.722288351116028,5.8878201557043965,12.500796503386752,13.901082171324276,-64.674810766731696,-26.795922061425884,34.652540105784368,-72.912060818573991,-1.9435784916380712,-23.601551495179823,-9.5555846069514132,-42.747277782289537,34.915261548936947,37.218577500059411,36.616142125549239,14.565787085115041,-22.276105342946039,30.218689955732394,-2.4180030044295293,-0.66670418640519813,20.789220344332804,-7.4420498697944737,42.679268444320044,-28.635499262207453,8.037904170851462,10.117440225551448,16.138926452958657,45.260159463770961,-32.95119515235929,26.594801063330266,-8.0534014489384305,32.535586439355789,-49.875310609445165,12.577452161331429,-43.815060838247035,58.727845673729966,13.751441176188273,59.394099345199713,-27.750917127041554,-78.23986459262828,36.496852294077542,-19.559489131121964,40.299812081660555,-62.862169789691279,-57.14647105934619,54.004795271930355,-6.8067691368661798,-28.756564205193754,-43.41733051536562,35.713880189356225,15.268157624337967,-52.794749242991692,26.265153739118155,17.36114476258885,12.197932306513948,8.2510863153004905,55.539460893178386,38.738072858748112,37.881697016579345,36.398456221826613,9.8517081750296356,-36.100299992988894,-42.229511036257399,-54.257365323587265,40.582667039754227,29.656914226242975,-25.766797525908004,18.752322414504754,-47.626979230771909,-1.9853234704912452,37.586565600990681,-41.58859990622652,8.6147097531665366,21.499311932082719,15.648208042645471,-49.711309743750107,-0.9708679854365414,51.636089785429675,6.1104746741690263,-11.07674638530591,39.439972025535283,40.808791696183796,-22.682328304595089,-11.884091003325384,46.08849236656939,30.572012841359971,-2.5593498759538917,-39.401913133814837,32.055103076900551,35.857876307078797,16.073333806317727,18.884679916574093,-67.645662431510331,50.076387608710078,-23.17615884278721,51.675241056930993,18.592084820019984,60.394460019823136,33.257283212309787,-28.002382350255544,-48.020504606691411,21.641286343510053,11.823640721158682,24.465124933066633,9.528532922280526,-9.9312111385624817,45.652684417237694,21.350400468263494,23.830467988430605,14.420576094832306,47.442874414051637,1.3200291252402465,36.897727681613304,66.369941702978764,-115.53143701973677,39.408866875241621,60.269348667502868,48.964698506521067,-40.360937247189739,55.70255632531849,-30.859177562379486,22.273717039488268,25.105769178358756,-21.460268642102733,-10.435386365546869,3.9672539037245613,15.165461702246716,21.068391864971751,5.6172332091775203,-21.525306903855189,-4.2983756167845186,-18.100020158608991,67.042537359801216,-18.360900590669424,-15.515994066945254,0.044625956299881864,-12.388490819420397,7.1986469663304362,36.646466324036552,-51.314796601953297,-63.93609154395601,-61.395465854618635,37.910635782924032,3.2785084334814272,33.892899292649801,-63.272165610972777,19.863975568295146,56.279547807124622,29.414853903486843,-100.23713566460692,-66.571816825884483,33.441869204198504,-64.644296698447263,-14.490596181678576,28.810262777697304,-32.444144166969075,40.346783108579203,28.530817338472843,52.194629975901485,-11.01858424067354,54.470449472235728,-18.886093675796204,51.645701814778391,53.378849146944653,38.390203201702718,-50.223771332529502,-3.6955979453329419,-22.332363158646722,38.042028486720255,27.259094811110423,36.755619503434986,-9.4186431327769711,39.48994291811205,-65.644444664406052,-17.529919599847915,-34.380572868721892,37.598602847537933,7.3171306965160525,-26.926759740576792,-28.372830722719016,32.392360029166156,-23.629337782493977,40.145966273656526,33.822273052921183,-46.771075150031542,-62.43993458246905,40.952184669051768,-12.903389664541479,0.54566128880296816,12.993551048657409,-15.498685515028008,8.840312121227349,-10.415189525042479,-53.335810390452068,-55.230225117733184,-7.7971040363448907,51.880942116020663,36.20853945755443,35.51644365971417,13.792732668209851,48.068350342323313,-23.971179321369341,4.2999002684260716,-59.981497000343886,49.14158625031093,-70.265744043545382,-33.987153275067996,-74.195851305525252,-10.068778168016678,54.740368451590385,-30.126720387843982,41.924763170569619,-46.400483251250442,-43.831121565043674,39.120653233501599,20.883693526040659,-69.853402359650204,-22.589115256528366,-58.048298949432912,-66.430210006527162,-16.192377703840748,34.411836275319232,23.645524098492153,7.2590099907044845,-22.257200760137472,21.496508730737148,3.479809383297507,67.117862184014825,-19.810906952203197,-11.471327554969676,44.610567459297705,-9.1442975443396577,-30.136270392042398,20.011261102651233,25.483767349472217,59.720955870950419,-68.267917871509582,-36.408974938496229,-43.511462739354783,63.573607207791234,-66.115092688771711,-3.667935468280433,55.62974828199637,21.795861834808122,48.93982305538573,67.724011095298408,39.651073306347953,-51.16209466342989,21.663516925366189,-22.555127031049388,-13.109345641676356,-2.1374173951270805,14.530024955431962,0.15301428127273198,50.854281329531148,-12.269924077464005,-52.64032689544387,5.8756195824375368,24.526181034660546,-19.754776857497006,55.046568211774968,32.658771995810717,-15.255885143567077,-27.867958067489582,69.756446098846723,-99.866208307183612,-1.8132847775599714,11.071437603413457,42.882045538890281,-25.35449454937185,46.404593171745375,-82.721945396862338,-106.74714086528392,2.3592414336715848,-7.1191825087009875,21.992538574874885,54.853622965977593,-30.354583600383762,72.237570110450037,-82.045600579417339,26.685881699417266,-1.1051340516181085,0.17443974798899831,21.645201832945624,10.665509387306933,-8.1054713419993902,10.177968901040238,17.019905481409907,3.2327881293904071,37.172662784836305,-53.106460132772519,-23.550252586900513,45.099355070835983,-43.848893474855039,-3.9155240920453025,-34.862134125299193,-85.465680415106249,-0.049021463131431631,75.61055555834379,-23.115907273018934,11.3779349756052,-56.340557137451185,-0.071094809421808236,-8.6794517164076552,-21.838130552973411,-90.958229096957567,-16.93851008071762,-18.229684173723065,21.415914413737632,5.907367656619364,-2.3741120224971084,64.685109683446683,39.328683360033509,-43.890241505145063,-18.264601896885758,-16.401588816607109,13.753800639625865,44.60983492042093,22.892405047563244,28.123429506579654,-85.962070050014631,-13.427321528665914,-38.819042033640912,-91.612502869443887,-3.1737460569752898,-24.57314176563402,11.099959318192063,79.773697561305809,20.157386870752461,74.047118949859083,-79.117482608897006,-76.766766242394041,70.113070416937703,14.145372472158805,-11.611890923417029,-34.733721143254058,-96.910062398009657,69.793942382359461,42.645486637858014,36.502474128311263,47.026291764629448,-91.734462833757021,45.238381604746152,-86.060373439717793,47.903898956833501,32.07193939692992,37.267665491189064,-18.759420007859646,1.5604367056250439,42.700181719382343,41.070520900553802,40.905772837148376,33.26579833657091,-56.691898958285449,25.440003127320786,-5.7460096702156207,25.695016694818442,-27.101072049735663,-55.204288396425476,49.621689507303344,49.482546847824992,-11.828764907645649,44.742345566963635,1.1983137992453265,-18.594459492009619,39.33047667338144,49.927199744417138,-88.121136865436341,67.032755455708681,15.506840362249939,-9.0524280706250408,-54.638045911249179,-105.48671013429171,3.5658260716240591,-67.735947706349407,46.844463019749085,21.444507505314441,70.166211095099442,-93.602430640685597,-61.415093935305109,7.9102543083321279,43.61823911578773,-39.553848633323064,-37.685526733773195,-7.7949292732257192,-51.270836430559612,-39.287494828774435,26.290876598405404,6.5129108531161108,13.119005317179891,-81.494917305690578,4.6851367295767119,11.371606276501687,55.674580333042812,-6.7898134663862209,61.209633904908316,5.6703720829509976,15.465224565530086,47.769635916033707,69.276140565791948,91.012142101343159,50.575433984702016,-32.705318245035215,-97.32886907207282,57.04210733648398,6.6016267626242637,-73.554711564778188,-24.730047040723477,-11.49104890480163,46.897125108322356,63.167419182474688,63.509360852899661,-6.0479274836518755,59.99675555365711,29.284821073403151,63.239457985990512,58.257505099424847,3.2012166541367577,20.0596387553976,49.363509519915524,-22.694070176529706,-86.218003645993406,3.2841379786436349,13.798845665001394,65.869032250870191,-54.212910743108822,-100.36734584180549,78.049133075315794,74.530775458123216,7.5226480990978644,17.82455465021426,-105.79882120657305,-6.2877416521324676,17.890421072829362,17.900295646512319,33.654531310331798,74.432849528986992,-28.511686261185645,-5.9472605534895422,-4.3076088328664213,-58.767930247459574,-13.793783843522043,27.43053620898651,54.89473301993192,-21.613388360681185,-38.555622195323494,72.703019641571288,81.547655969741243,-1.0145140204835599,0.1065147305436227,-93.808934163500425,-92.778849506399624,-5.5917033011280282,6.2944361345381452,-0.91685086266310378,45.570190869790906,66.443547056251887,-64.956448645355422,5.8897760009305387,-0.016384868682486342,-26.398647521568833,96.43010039936874,-55.641742001049856,-46.446555655707208,-35.457887093909534,11.388773575224519,56.381044521371152,44.257170127429163,4.7145700343208148,78.169910153870347,-63.16746908244177,43.117304762689898,-51.310383412510873,41.894372026096448,-15.00844423913248,-15.448305708695187,41.732359996252448,54.240282642695846,1.1388998065741305,-3.1755392696747009,34.15473668109648,-93.57127580473491,-108.92640337383938,-52.728370867748808,74.042910993466549,-51.717208611722214,4.7156839577833267,-41.767581996782411,-20.364387548590059,31.358956664847,-60.272655166131983,62.436937218513222,-19.893162451353156,64.619921275533585,-17.100612605597071,66.78304183199657,54.572261767671392,14.773384507098868,-82.430037122041611,35.96188436581145,-28.580089034882043,-36.143506986153412,71.169124385891678,-3.6659121501129022,5.8139483280117048,-1.3111411499353238,82.068206112876936,17.734603838039476,-51.290848202918966,-94.980111859913904,90.334199675639724,53.38557920455176,54.784768073937926,-24.604489346638289,-54.598432424506825,64.327854978140849,59.863394661540198,-55.98182029381887,-82.786120539850629,2.6833319048058328,-3.950850038563388,63.852090030928522,41.934781716001368,-92.544829155903614,-104.76127653885735,54.056822066339308,-52.005704348933079,68.500394057673219,70.103664440043886,-8.0102359375167822,-6.0981579289136647,68.603486716845836,43.361501339855671,-117.79824613421333,-26.944175066011049,28.813244711277711,-3.6788793614104023,78.16675192030857,64.245595560396296,61.077303831795675,-55.827213410080859,-8.6735193124164311,-62.868275073210654,-120.12420331959358,-1.5431383970618242,20.189949768976021,39.463633440746648,-25.325210790268976,-77.918582030188915,-26.482746866506275,-81.531545209613768,66.414936178522794,26.726410762229641,-53.353016906488989,-31.260667744750776,5.332524386176857,-17.662398601594276,-89.262244988514809,-99.134617988067518,59.634102643843562,24.277211149576686,-11.066074303870934,-0.16523542996374374,86.469692410207045,68.455513381783547,-49.022304399557257,8.3616336867162673,94.192432091669062,-26.184820789576591,42.276201628298942,-103.99794608826349,9.7198433956975592,-12.31831235600049,-20.537905265150485,6.3731665592483964,58.480398539521616,-7.6503545567255031,41.527659396100724,11.400027561057037,-131.44044544036512,-13.162791495524232,-18.531128867849304,1.782241755670654,-20.849199862187696,-6.6858049801195918,-39.427530540142357,-16.015194319947412,-30.995711626025567,66.108283508416875,-133.22276063481104,-26.808428649968867,-8.7557722646732543,-66.244224357612211,-51.982507226519346,48.847625778812485,12.303239933670845,-10.163793203311045,-107.98438061230573,6.8550135090541886,-8.93629656638943,-51.965769401426918,72.314557735815299,-9.3242969292589351,-96.700891528747746,-118.41884728236779,-98.05341372635624,58.576199617030596,-133.3540429116882,41.769669169299206,9.6391856641126736,15.452259649296217,15.951280227876609,4.2468710518093076,-25.721190999507812,47.766026689367564,-75.327050261990436,69.41614830610412,-72.541466274128453,61.733554831685851,-128.43818933960836,55.520193097823395,79.139743474250849,7.951051321178312,18.929512849076104,78.766802640133136,39.015201624795445,50.460227359867893,-117.21551010447804,-14.080043744371167,31.606821672252828,71.658634989548091,-9.9812090707564991,42.939139217331793,-45.027604073539543,-26.087567817495724,73.11132191001461,42.065644668711414,-127.21054949848525,34.830648368587035,63.666494728163315,19.817926376065472,8.5018998008128221,-6.6635361375836624,59.678250893887594,-33.451430325002434,31.34123899974275,28.874227633846097,3.061966929828813,38.730521398614506,60.972904115535002,81.286472702444371,63.179568220623167,-127.51861812213798,12.53069852773546,34.534762761013681,-20.611545387422524,-6.3854036312200435,-101.11825411386235,-112.10775136322931,44.600921501820849,-0.48902798930176772,67.472345429761475,41.767926140885585,-136.0426743487987,-2.0051884710161403,-1.9373740432215953,-56.214603275787326,-40.722764961782595,45.247426949585261,-20.078352537203202,-18.572544631363115,5.7194121046702193,47.643251936524152,-44.953593200883049,-58.554855566686101,70.318027799098601,-17.930546135837147,-2.8238971369422146,-8.0317474789430534,34.498326974191755,6.9369331070754043,48.52044932248036,-76.455061482597955,-88.062871065171237,14.38072429922871,-25.061059476075414,60.959740392788362,99.894076138186463,-111.84075943434416,49.309201054222783,-26.839322064479092,-118.36470753856092,62.363796845006277,71.161626715751893,-18.936930730531124,-148.67504241010727,56.334245968649782,12.221104668656217,-9.2520689075345857,-3.8667221510609622,-18.739332117408679,-25.125601150564563,-21.21048812503971,48.889265303791504,-2.5756293070086542,66.047143249090212,-13.312580424668262,3.3206775889133553,0.060851661286037029,-4.5552481864969678,51.427182461826327,-145.06635823261257,38.832184660905689,30.831599601566289,41.067057658912169,-20.379253791626631,2.9426979803895961,2.3518220479313996,-80.540876890560654,57.670124524026846,55.096658813908107,38.574734595260757,25.823515403493296,23.91792983328795,53.572924944606996,-102.26725307595214,-17.682373354733649,-106.58421768750114,-9.8194789396430906,23.693335865426782,-51.000485622618477,-80.679088542381393,-124.71805588689216,-80.63722528288956,-130.42736155171158,0.58933690199026501,12.302040913959857,75.739630070075506,58.953698546285224,-114.13209698635889,53.657248272343182,64.388033535508313,66.51422363298154,-18.757450248575466,-111.93867004487809,-115.75007541497222,49.800510300925083,-125.63645459414735,1.1988637549202394,26.071239388548534,82.328059763644674,-12.269597671108599,-65.453673004059866,-81.256517750094801,-24.904288711964014,8.2326517142525759,-85.799516759193082,-12.18839761186284,57.464825392768731,-23.317847132844719,-10.974739006651504,-19.273883380049888,13.831811191080114,23.464700501390816,-27.276934169236227,47.149715893406473,59.771611324653094,18.345536437325919,-102.39867546101563,-110.02937142266329,69.210838772580459,-31.990249322726712,57.223281853264723,65.787461234620679,-64.665534916742828,57.145259362878818,34.508427856230547,2.0067535444082338,-75.525670086343482,-97.621813392944119,-8.5589952126190525,-4.0033697463075271,-11.625697226357985,1.0990974819638524,61.049871774279111,-78.502094370470076,-78.490675775629128,58.976607420173906,-13.65554336032973,-98.029338935960368,-125.24178497986824,73.68142664213326,35.711407130590288,-20.732856231737813,-17.875147799729348,72.993545944601976,44.230817336705442,49.700178357133559,-1.3695175927931587,84.435503864693658,39.680934898649355,63.564011657002609,26.086531915865329,2.2639996796601167,14.520269783860144,40.258947143512088,6.3352263602470842,-34.025760446046014,66.143292771060814,-106.76655751485822,37.728238315157213,52.954611702090105,-127.29113901906464,7.6011546563962256,-8.7285009480509643,18.475441653795933,82.594800362089742,-55.135852618211473,43.346777833473723,-10.328498832031343,62.343472881409824,-51.868969079097901,21.933258082975655,16.633998636979328,-20.555802119417557,-95.332770613883852,-39.258352925992227,16.137748425131036,-16.717010350275402,-6.473727034703451,-30.257656261779132,-51.015245075978505,62.041728477020328,-30.510605944573356,63.078633847921694,-46.106433038556041,49.255167119136829,75.755652203194089,88.746811505190436,44.893604991675453,-140.13287913353957,-11.536238809064599,94.702370754800612,67.316569572669366,-65.301920575605394,17.999335770721963,-88.262186642990685,68.415311446995091,-33.57261261417996,-116.93950482101708,-107.75106017150301,79.663877654605002,-92.356539987179431,68.440704534908505,-24.346144986570458,41.097876730354912,5.2594512772131452,85.957615782425606,-13.841230189240463,-90.643716052926806,44.171307150684321,62.839461273537168,-107.15941862271048,-79.085289711690706,38.80582029299979,-46.285667307943726,56.979684505445263,59.730777334728174,-51.828072373863961,68.969502911173421,-123.3478445021906,-2.5244272091870812,-2.8179836915219738,48.517416287222289,68.142840425204156,14.453519817097963,18.145792954194924,57.620947113664798,-96.67948109094084,75.76035878117132,78.184372053302511,44.129123244131833,23.148014654681859,19.298433392363933,13.584752661448853,-78.79525406532629,-71.571393556391641,22.575195955307457,47.389488631909856,40.410409757986095,-21.043240387460571,49.237291738764569,74.633784451798022,-68.868012206531219,-81.80662650571719,5.4525161256822017,41.448851934916782,60.389239818408271,14.385270646675053,25.919196333467333,-81.329083772698581,-89.315051870498564,-95.774919043066461,21.153714525878506,-100.20690893964041,-71.054944090415887,-125.04827714819669,-47.708580642103733,-88.305566845730112,-27.163231201375808,75.369330597873073,65.198646261816236,37.341287605585315,-63.207790399591602,-8.162268245472319,-145.60451731986296,-104.31789618739499,21.251567427124108,-1.4500921103742854,8.005117800836743,59.757220808753104,64.752450270579871,-20.984244543267998,-43.354569719294894,33.522484544914313,11.770711066415089,68.270778306738592,54.399969615923752,70.132677825991664,44.245568007793565,27.995743750333389,42.661971200018954,-107.51473503188377,18.483196517600653,-42.336284764581436,-99.616306577523403,49.381849547119849,21.506662612918156,70.158843981009426,78.951465421455595,-7.6157428447368716,-16.166694618610201,-13.175782259091989,60.989943454882763,-26.420913403600409,66.486384911722936,-49.044038952325458,65.419027684966011,86.732347863263584,3.9044733253682153,10.708452176672523,68.171549346731041,72.632033972641665,-104.85024296964681,-56.715824633890506,69.406477399941878,-4.1425734353027366,38.280817625463499,86.943862341647801,-29.476735610385916,44.484126585475572,-87.023596395946385,-91.945768247612904,50.023380769826659,57.499334354785248,56.593977239726286,0.11565984071621926,-1.8003000846045865,27.338410509467799,81.175498634731255,9.5855399369213927,69.965039174315535,12.648895307742912,61.714501870806913,-142.51863433963928,52.802863878017305,60.509943435134289,73.573372500944913,42.920910398580453,-12.385656220007327,-5.1314998220296602,-66.874587135941141,59.095231256711173,-33.865436143463391,22.85697294847472,2.9885973151903329,-29.9025986312665,11.531810615610937,22.44171344731587,-15.72788764860389,43.612643490453081,25.564656456683878,0.89127353462237124,34.372941279635064,-53.069474912653675,12.381734314005136,15.906758308024614,13.872139548657174,67.988943446542663,-68.240184851582754,-43.309070843171604,-71.301851502172724,-98.299031895660974,-109.22577410304774,-2.7460814411486183,66.492265178024383,51.947925194846533,-1.2730248389002128,-17.124437336574019,74.035932436452484,53.665446203998712,-6.9066341033054357,-90.33007680122563,55.155792306170795,33.144203709272425,-7.8806564728303599,-96.94740242961619,-130.14864439828278,-20.901286376735712,-5.4072414670842761,22.099186365964336,-5.793337447087211,-17.915860349431313,-58.714540326360698,24.823860214358724,37.142670795563319,69.642092913644873,69.751315934221509,-18.85894911030254,-50.669604871962235,53.651468519692244,-30.286310823982014,-13.248634193334759,53.343725576047547,-113.79216231461656,6.3818315545292279,57.435501372271773,-71.631452102472352,-29.154236559580568,-112.69058134552067,47.053207578840556,57.24962453010599,55.911793923887586,-13.413624333570603,-143.46026196262184,-122.75987720591313,2.0262715640090505,0.093837435939583713,-5.2313107338156186,50.172208579982225,10.665963048263961,-19.678150326703573,34.261985707914491,-58.782254194054104,40.191575447129054,64.519636006970146,14.123640623437453,9.6355687849156624,-14.64614304581827,-64.024049195936271,19.0195849814246,-56.732785332268591,-18.994448808917987,-5.3613487776051372,-69.610883052618192,-22.058570608804999,-5.0336384022696876,-43.985319544442156,-55.633934047577583,-78.879254636145816,38.412514537152177,29.147979709687206,37.99716686479487,-7.9019761030183062,66.306926489599945,-40.397083140924657,-5.4907748633445834,82.183579692671415,56.395113977165678,39.092500819481899,74.105905550429,57.059162228401178,-8.7180616951691121,10.502753289015708,61.947316307014006,-41.040633226922161,82.094885283899558,-35.113712710090887,-8.9635544862279062,19.357041263581159,51.425209950420111,-4.0761167846427142,58.788384679309829,30.680955840294658,1.3853014173532188,-44.181655958625136,27.486100196431181,9.4740389267902074,-64.33991655717206,-42.317584685394408,69.240384997208565,-93.51699052185937,-2.2897907408802851,51.129400503363044,88.43886022713852,-13.658065748640269,74.006011059850977,4.6962859379651718,-41.764581971986757,-73.826759828573543,-96.804784959646639,68.080635773418891,58.983158745057537,88.040601267209908,-17.258098312803,-27.614314097705332,47.09329128516886,26.619755931767493,-112.91760725693428,82.813264506167698,-103.71700792227522,0.86800765592498408,48.766144600529486,64.322790769435315,-8.6635170573100879,-3.5718768431125341,32.245662607500464,-27.432810396867794,-2.865430587494302,-91.948439703238606,19.493357511065888,23.140206341283964,-69.146613764376156,-61.697493145312649,18.613282583502581,-27.889676840800405,-15.706597937788011,-21.216554510453278,-75.593120771516297,-81.49783426746491,-71.594277636526513,56.841970392655412,-63.401439759346658,-33.538806088389229,51.702236809791387,57.987445960303688,-74.929615652998166,-95.762979480432506,71.44353712209778,46.941168924375503,51.270377454257329,37.707089635705884,-16.94921471053614,71.588508100789227,75.795652884359271,-72.762139692510985,-75.343789798764675,-12.908306065833528,-23.053684905668078,-5.1324712689562944,-26.40653690612335,-50.570842881168986,17.717413210290182,16.078307865796752,-8.497205197795985,52.650287277381175,40.386848994060109,48.312403154922727,16.198601574264103,36.599152731438942,28.154888880700952,52.378726223942706,29.465360912980444,-29.534144353694757,-44.3101643338317,15.472826807359056,-28.242002086034447,69.765329000521604,-31.611588206682448,-35.235571493800947,-64.376839590528391,4.3169775349956012,27.156923543233113,55.558049343070508,-3.3726593395485054,65.148885061768695,-66.982659403983092,10.13291483116069,30.356734341401285,-59.860531182197548,-77.863491263421608,48.070761844476493,31.779719254346304,8.1259573360165049,54.519110588178862,-24.984939776810577,46.855899165961553,-71.483244989748542,-49.791198070747299,-13.775667454163283,-58.893886678156782,-52.517076843458028,57.521512571379944,6.9004886069489046,-54.439577400536031,-75.347954889936148,46.898406227089055,-64.08488470614644,-33.9143148332913,48.269655763152642,-4.2523728935631695,-52.541540886493465,61.181556136301865,67.220873447709252,0.92745380968452196,10.562397474965017,-7.1301115569597115,72.144108528291724,-55.355794966957021,49.153387083589465,-93.170010059415333,-107.420290939704,-1.1021969074743652,13.335517281531288,-21.508677852536813,-16.147419371953667,64.806767197423184,47.886495580762727,-80.332089851248028,-89.703324734151323,-72.914858652500001,-29.299592373775539,-11.255011728072724,-28.675259353757802,-35.424051039582466,-33.624180667601422,54.43862754108541,-24.658352178163057,32.946047276920119,35.409334194587409,32.672435881292252,12.096427566083506,-7.859833531833317,-39.153086662227075,54.924657805022889,-21.761853665849038,-38.743901906533956,25.339119958494202,53.12231803190577,3.6425192114795877,71.91862169634868,1.9633654094465172,33.226098851462737,-62.546520448098491,37.258224638569786,-15.050621369823375,-73.56334010822799,48.459809173737867,21.97572189651688,-82.063675466911505,-18.196615869025969,62.514697957115203,8.2317541091892679,72.999489895015728,57.415025449973726,-40.001999456938904,-82.99300327896006,-82.491947298048046,36.951668477415851,57.78154574702215,-14.203792216937302,-20.477105076340614,-70.708428112953783,-15.491572764746813,65.371267650200423,-53.544081338240666,-45.590202550423321,-43.924373115577907,27.658006968151192,75.23789115427671,-51.702079484498725,-4.421081110668311,-94.56135572391527,-95.478424170346301,-81.138977187072086,60.847877517544617,-2.6919291909981382,52.060435876021629,48.753735776260257,71.754285566497899,-40.496196934282807,0.96107619559711566,28.366121012801798,-4.2067621865757658,-78.973488607041233,-18.482611052278671,-16.231293819528076,-19.717071207702645,4.9343282207880605,50.539949926976405,-76.223079132759878,-41.097026415436922,-31.950892823204356,47.885137966354705,43.000126842168669,36.70499366674207,3.0708980050156356,-78.994346228398584,-47.489737546776411,11.435424403654459,60.220460638246195,50.802262674004197,-1.6996934749843859,-43.795848343565964,34.480412839799939,-31.404762957159427,-4.9113844793933765,-15.237477352846952,12.524623544839628,53.091774037212772,-55.74372267043573,-77.723555509400398,-61.931015041715867,34.972822008214166,45.657164678801365,59.950228334304086,-57.486354831411319,-85.243477849950295,-35.413946833674792,35.10376009212149,33.147796648022265,-48.868076552981748,-36.668815159691242,63.821847695195025,2.2656752725870888,-21.295338935925017,-22.812433277940201,-7.5832322324503565,44.72236100323164,-23.173633053791434,32.419645414838875,43.205291549027059,-50.962195451560298,-46.883325297396659,-19.100938812573595,-9.6178622720218669,63.157348239243191,50.697574265992834,36.224110205686529,-83.272735876161661,-29.171064086403149,-49.048070642270019,56.453429043406807,59.078634889666098,-12.243210276331368,46.022222570714447,-78.345993001424389,36.18357798466819,54.866173289629586,43.991099174862782,45.342608873736523,3.8011883688915447,-0.13549799107420313,-53.587010390053059,-82.539152536010718,-37.109673638157403,-37.591454285147123,8.0628217807163622,-12.19348929917696,-92.031439789073062,38.956312031479818,43.017156172870969,0.32084157345074971,-10.167222715097779,24.225675503719387,-13.290295282323051,3.7543361866009093,57.781629713498731,7.5885533336353319,-58.044066514869549,2.918666425614731,19.843787953144236,42.215082190073524,-60.526859048438638,44.061202748332427,59.560108261660531,1.0979515055297142,42.642640852011738,-86.592814207676128,27.041433721286225,-20.897297447121659,-54.789973348233637,57.2961384165284,9.6640713530068396,-33.677559944720691,62.59295678579479,-4.4601535284818183,-13.441021842476879,-20.912377363239784,-68.103178179462645,-51.00341545222507,-15.710551208661784,-19.741763518384744,9.631347387224146,26.149714327666615,-44.810216017175328,-71.894859560414346,1.6981904793972689,-13.253333198666454,-83.730442489520414,-85.16918844270495,-18.473077589462505,-6.2416754999149546,36.687492565391906,-41.503556244889253,56.293080118962322,-8.3633972476977334,-39.618675155796332,16.59149438773904,32.051361750053317,18.296115635034504,-9.041284732368652,-0.1772556474820135,-54.361689968543772,30.417368601761353,-36.724072042359587,47.911457406427616,65.608348273584468,-10.170690923353703,33.833285037975251,44.6093658770979,31.989088050411752,6.4375698440561138,-33.451781240428602,-26.347212814141329,-40.812075657589887,26.663416448362238,-45.434037116338267,-81.706414162388683,26.268713291834732,3.9128649022088808,2.7457566708796932,-33.518505869740558,-0.42711848758509063,-71.58982330904368,-27.824223900055443,25.138865745227584,-6.7831613036845226,50.520498711711319,-37.128565949083658,46.021938035126475,-27.174960798817466,-37.581589604337132,-67.103325751792681,13.934093806273097,1.7550624248298874,46.802714252078609,-56.299730667610952,34.570221900831108,-16.676106414718305,-29.865113147080358,-11.275488495970457,33.722194461696887,-27.892449108121639,-24.671550851158152,38.700556388172153,38.376454564296452,19.002293029652733,-46.762116100410111,45.580117330061917,12.617567720417831,-23.251995797645336,4.3251306589471241,-16.77805326991836,-27.677666007986893,-55.958176187541788,25.688750433869373,-2.0624420005223598,-60.709322783290581,-6.1746810312999827,-27.336529391855272,41.927541027215383,-2.7635066632239074,-54.383131936262579,46.645010680308673,38.770893098279743,-10.736947993057349,-24.63258923767507,34.039751752237585,27.593420751212619,-1.7419818923750441,-15.171790224055101,19.774982991258305,-75.073032156689635,2.8277228335889859,27.182667592178476,5.3376255288293422,-11.800963510091321,-24.261081462229555,30.26179056283992,8.5661461135736943,38.106181303981685,-22.953761391657316,-19.788897126937449,-18.70455831467444,-42.049532752629631,-41.505626810482909,-5.1034012676875307,43.104944613805998,-82.959945434720183,30.240573174051121,12.218319260829155,11.534026312306722,24.906164415445559,14.28537251939953,-4.9746868792584706,-57.943507741713908,-0.64424448368457377,28.046704272396639,-7.3051706927660618,-61.822211446143861,18.68906342756047,24.297743187054294,46.227722718089318,32.815045899325739,33.641588513990357,-1.186271047386775,1.9037312571148064,-0.84110579959331488,-39.112174347517261,-51.493882363487842,14.926709983526443,-33.342391468519459,-68.937678785453983,7.0965522673603445,-49.479543662510039,57.122961814629853,-55.429127138162812,-63.691192349949496,53.194210825936381,-72.634261956200532,28.407672559138206,-42.950073945447734,-44.279642295818462,0.57785117244788609,35.217119140469187,-51.664934131677406,44.775714594115534,2.0260938489568261,-59.611197120903753,-25.91168738960252,-62.098744489137403,-54.826883292264093,42.463370047003387,5.7616185231152883,-4.489691809394273,40.603207093743144,-35.660090320685285,32.176056664980976,6.6016273956386584,-12.252535770108857,-4.4158945590501446,-42.120805248690765,31.559379998404012,1.6914132919886029,22.623337729193402,-41.715154621291951,15.327539083689963,40.416873340191081,9.5158278448052371,-32.059882042262572,19.724898034630471],"opacity":0.59999999999999998,"nbinsx":50,"type":"histogram","name":"線形回帰","marker":{"color":"rgba(197,90,17,1)","line":{"color":"rgba(197,90,17,1)"}},"textfont":{"color":"rgba(197,90,17,1)"},"error_y":{"color":"rgba(197,90,17,1)"},"error_x":{"color":"rgba(197,90,17,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-error-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;5.2: 予測誤差の分布
+</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="#fig-error-hist" class="quarto-xref">図&nbsp;<span>5.2</span></a> より、LightGBM の誤差分布は線形回帰と比べて中心（誤差ゼロ付近）に集中しており、予測のばらつきが小さいことが確認できる。</p>
+</section>
+<section id="変数重要度" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="変数重要度"><span class="header-section-number">5.5</span> 変数重要度</h2>
+<div class="cell">
+<div id="fig-importance" class="cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-importance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-10157ef4f94b04166d35" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-10157ef4f94b04166d35">{"x":{"visdat":{"321863b37d63":["function () ","plotlyVisDat"]},"cur_data":"321863b37d63","attrs":{"321863b37d63":{"x":{},"y":{},"orientation":"h","marker":{"color":"#2F5496"},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"bar"}},"layout":{"margin":{"b":40,"l":100,"t":20,"r":10},"xaxis":{"domain":[0,1],"automargin":true,"title":"重要度（Gain）"},"yaxis":{"domain":[0,1],"automargin":true,"title":"","categoryorder":"total ascending","type":"category","categoryarray":["month","wind_speed","humidity","is_weekend","is_rain","temperature","hour"]},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[0.72612408229752501,0.13094803623883616,0.085382605691699975,0.03088150272483528,0.012270097637345722,0.011962164828439972,0.002431510581317845],"y":["hour","temperature","is_rain","is_weekend","humidity","wind_speed","month"],"orientation":"h","marker":{"color":"#2F5496","line":{"color":"rgba(31,119,180,1)"}},"type":"bar","error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-importance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;5.3: LightGBM の変数重要度
+</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="#fig-importance" class="quarto-xref">図&nbsp;<span>5.3</span></a> より、<code>hour</code>（時間帯）と <code>temperature</code>（気温）が予測への寄与度が最も高い変数であることがわかる。</p>
+</section>
+<section id="曜日別精度" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="曜日別精度"><span class="header-section-number">5.6</span> 曜日別精度</h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">MAE</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">RMSE</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cell">
+<div id="fig-wday-mae" class="cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-wday-mae-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-d699eb5eaba026ec631b" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-d699eb5eaba026ec631b">{"x":{"visdat":{"32187bf65d32":["function () ","plotlyVisDat"]},"cur_data":"32187bf65d32","attrs":{"32187bf65d32":{"x":{},"y":{},"marker":{"color":"#2F5496"},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"bar"}},"layout":{"margin":{"b":40,"l":60,"t":20,"r":10},"xaxis":{"domain":[0,1],"automargin":true,"title":"曜日","type":"category","categoryorder":"array","categoryarray":["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]},"yaxis":{"domain":[0,1],"automargin":true,"title":"MAE（台）"},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],"y":[13,12.1,11.300000000000001,12,13.5,12.5,12.5],"marker":{"color":"#2F5496","line":{"color":"rgba(31,119,180,1)"}},"type":"bar","error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-wday-mae-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;5.4: 曜日別 MAE（LightGBM）
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cell">
+<div id="fig-wday-rmse" class="cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-wday-rmse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-2698538f700cfc35cbd7" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-2698538f700cfc35cbd7">{"x":{"visdat":{"321830df2caf":["function () ","plotlyVisDat"]},"cur_data":"321830df2caf","attrs":{"321830df2caf":{"x":{},"y":{},"marker":{"color":"#4472C4"},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"bar"}},"layout":{"margin":{"b":40,"l":60,"t":20,"r":10},"xaxis":{"domain":[0,1],"automargin":true,"title":"曜日","type":"category","categoryorder":"array","categoryarray":["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]},"yaxis":{"domain":[0,1],"automargin":true,"title":"RMSE（台）"},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],"y":[16.399999999999999,15.5,14.6,14.699999999999999,16.600000000000001,15.4,15.699999999999999],"marker":{"color":"#4472C4","line":{"color":"rgba(31,119,180,1)"}},"type":"bar","error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-wday-rmse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;5.5: 曜日別 RMSE（LightGBM）
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="考察" class="level2 page-columns page-full" data-number="5.7">
+<h2 data-number="5.7" class="anchored" data-anchor-id="考察"><span class="header-section-number">5.7</span> 考察</h2>
+<p>本章の分析結果から、以下の考察が得られる。</p>
+<section id="モデル性能について" class="level3">
+<h3 class="anchored" data-anchor-id="モデル性能について">モデル性能について</h3>
+<p>LightGBM は線形回帰と比較して全ての評価指標で優れた性能を示した（<a href="#tbl-accuracy" class="quarto-xref">表&nbsp;<span>5.1</span></a>）。これは、シェアサイクルの利用パターンが時間帯や気象条件と<strong>非線形な関係</strong>を持つためと考えられる。例えば、通勤時間帯（7-9時、17-19時）に利用数が集中するパターンは、線形モデルでは捉えにくい。</p>
+</section>
+<section id="影響要因について" class="level3 page-columns page-full">
+<h3 class="anchored" data-anchor-id="影響要因について">影響要因について</h3>
+<p>変数重要度分析（<a href="#fig-importance" class="quarto-xref">図&nbsp;<span>5.3</span></a>）から、以下の知見が得られた。</p>
+<ol type="1">
+<li><strong>時間帯（hour）</strong> が最も重要な変数であり、シェアサイクルの利用は通勤・通学の移動パターンに強く依存している</li>
+<li><strong>気温（temperature）</strong> が2番目に重要であり、気象条件がシェアサイクルの利用判断に大きく影響する。先行研究 <span class="citation" data-cites="Eren2020">(<a href="#ref-Eren2020" role="doc-biblioref">Eren と Uz 2020年</a>)</span> の知見とも一致する</li>
+<li><strong>降雨（is_rain）</strong> は利用数を大きく減少させる要因であり、需要予測において重要な変数である</li>
+</ol>
+<div class="no-row-height column-margin column-container"><div id="ref-Eren2020" class="csl-entry" role="listitem">
+Eren, Emir, と Volkan Emre Uz. 2020年. <span>「A Review on Bike-Sharing: The Factors Affecting Bike-Sharing Demand」</span>. <em>Sustainable Cities and Society</em> 54: 101882. <a href="https://doi.org/10.1016/j.scs.2019.101882">https://doi.org/10.1016/j.scs.2019.101882</a>.
+</div></div></section>
+<section id="先行研究との比較" class="level3 page-columns page-full">
+<h3 class="anchored" data-anchor-id="先行研究との比較">先行研究との比較</h3>
+<p><span class="citation" data-cites="Fanaee2014">Fanaee-T と Gama (<a href="#ref-Fanaee2014" role="doc-biblioref">2014年</a>)</span> が示したバイクシェアリングデータにおけるイベント検出の知見と同様に、気象条件と時間帯が利用パターンの主要な決定要因であることが確認された。また、<span class="citation" data-cites="Singhvi2015">Singhvi ほか (<a href="#ref-Singhvi2015" role="doc-biblioref">2015年</a>)</span> が報告した NYC Citi Bike の予測事例と比較しても、勾配ブースティング手法の有効性は同様の傾向を示している。</p>
+
+
+<div class="no-row-height column-margin column-container"><div id="ref-Fanaee2014" class="csl-entry" role="listitem">
+Fanaee-T, Hadi, と João Gama. 2014年. <span>「Event Labeling Combining Ensemble Detectors and Background Knowledge」</span>. <em>Progress in Artificial Intelligence</em> 2 (2–3): 113–27. <a href="https://doi.org/10.1007/s13748-013-0040-3">https://doi.org/10.1007/s13748-013-0040-3</a>.
+</div><div id="ref-Singhvi2015" class="csl-entry" role="listitem">
+Singhvi, Divya, Somya Singhvi, Peter I. Frazier, ほか. 2015年. <span>「Predicting Bike-Share Usage in Practice: <span>NYC</span> Citi Bike Case Study」</span>. <em>INFORMS Transportation Science and Logistics Society Workshop</em>.
+</div></div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./03_分析手法.html" class="pagination-link" aria-label="分析手法">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">分析手法</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./05_まとめ.html" class="pagination-link" aria-label="まとめ">
+        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">まとめ</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
